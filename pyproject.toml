@@ -1,0 +1,117 @@
+[project]
+name = "veriagent"
+version = "0.1.0"
+description = "Multi-agent identity verification system."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "Aman Yadav" }]
+
+# Pinned to current stable minors. CPU-only torch is selected via the
+# default PyPI wheel — no extra-index-url needed for inference workloads.
+dependencies = [
+    "langgraph>=0.2.50,<0.3",
+    "langchain>=0.3.7,<0.4",
+    "langchain-groq>=0.2.1,<0.3",
+    "langchain-community>=0.3.7,<0.4",
+    "chromadb>=0.5.20,<0.6",
+    "pytesseract>=0.3.13,<0.4",
+    "transformers>=4.46.0,<5",
+    "torch>=2.4.0,<3",
+    "opencv-python-headless>=4.10.0,<5",
+    "pillow>=10.4.0,<12",
+    "fastapi>=0.115.5,<0.116",
+    "uvicorn[standard]>=0.32.1,<0.33",
+    "pydantic>=2.9.2,<3",
+    "pydantic-settings>=2.6.1,<3",
+    "python-multipart>=0.0.17",
+    "reportlab>=4.2.5,<5",
+    "rapidfuzz>=3.10.1,<4",
+    "mcp>=1.1.0,<2",
+    "structlog>=24.4.0,<25",
+    "typer>=0.13.0,<0.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.3,<9",
+    "pytest-asyncio>=0.24.0,<0.25",
+    "ruff>=0.7.4,<0.8",
+    "mypy>=1.13.0,<2",
+    "httpx>=0.27.2,<0.28",
+]
+
+[project.scripts]
+veriagent = "veriagent.cli:app"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["veriagent"]
+
+# ---------- ruff ----------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "N",    # pep8-naming
+    "RUF",  # ruff-specific
+    "ASYNC",
+    "S",    # flake8-bandit (security)
+    "SIM",  # flake8-simplify
+]
+ignore = [
+    "E501",  # line length (formatter handles it)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # asserts + hardcoded test creds OK
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ---------- mypy ----------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_any_generics = true
+no_implicit_reexport = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# Untyped third-party deps — silence missing-imports without disabling strict mode globally.
+module = [
+    "chromadb.*",
+    "pytesseract.*",
+    "cv2.*",
+    "reportlab.*",
+    "transformers.*",
+    "langgraph.*",
+    "langchain_community.*",
+    "mcp.*",
+]
+ignore_missing_imports = true
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:pydantic.*",
+]
